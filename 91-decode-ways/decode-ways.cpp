@@ -1,10 +1,45 @@
 class Solution {
 public:
-    int numDecodings(string s) { 
+    int numDecodings(string s) {
         // return recursive(s, 0);
         int n = s.size();
-        vector<int> dp(n+1, -1); 
-        return memoized(s, 0, dp);
+        // vector<int> dp(n+1, -1);
+        // return memoized(s, 0, dp);
+        return tabulate(s);
+    }
+
+    int tabulate(string s) {
+        int n = s.size();
+
+        vector<int> dp(n + 1, 0);
+
+        if (n == 0)
+            return 0;
+        if (s[0] == '0')
+            return 0;
+
+        dp[n] = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            int sum = 0;
+
+            // single digit
+            if (s[i] != '0') {
+                sum += dp[i + 1];
+            }
+
+            if (i < n - 1) {
+                // double digits
+                if (s[i] == '1' || (s[i] == '2' && s[i+1] <= '6')) {
+                    sum += dp[i + 2];
+                }
+            }
+
+            dp[i] = sum;
+        }
+
+        // for(int v: dp) cout<<v<<" ";
+
+        return dp[0];
     }
 
     int memoized(string& s, int i, vector<int>& dp) {
@@ -16,7 +51,8 @@ public:
         if (i == n)
             return 1;
 
-        if(dp[i] != -1) return dp[i];
+        if (dp[i] != -1)
+            return dp[i];
 
         int sum = 0;
         // single char
