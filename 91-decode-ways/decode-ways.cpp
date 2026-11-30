@@ -1,26 +1,61 @@
 class Solution {
 public:
-    int numDecodings(string s) {
+    int numDecodings(string s) { 
+        // return recursive(s, 0);
         int n = s.size();
-        if(n == 0 || s[0] == '0') {
-            // no way to decode if starts with '0'
-            return 0; 
+        vector<int> dp(n+1, -1); 
+        return memoized(s, 0, dp);
+    }
+
+    int memoized(string& s, int i, vector<int>& dp) {
+        int n = s.size();
+        if (n == 0)
+            return 0;
+        if (s[0] == '0')
+            return 0;
+        if (i == n)
+            return 1;
+
+        if(dp[i] != -1) return dp[i];
+
+        int sum = 0;
+        // single char
+        if (s[i] != '0') {
+            sum += memoized(s, i + 1, dp);
         }
-        vector<int> dp(n+1, 0);
-        dp[0] = dp[1] = 1;
-        for(int i=2; i<=n; i++) {
-            // count single digit
-            if(s[i-1] >= '1' && s[i-1] <= '9') {
-                dp[i] += dp[i-1];
-            }
-            
-            // count double digit
-            if(s[i-2] == '1' || (s[i-2] == 
-            '2' && s[i-1] <= '6')) {
-                dp[i] += dp[i-2];
+
+        if (i < n - 1) {
+            // double chars
+            if (s[i] == '1' || (s[i] == '2' && s[i + 1] <= '6')) {
+                sum += memoized(s, i + 2, dp);
             }
         }
 
-        return dp[n];
+        return dp[i] = sum;
+    }
+
+    int recursive(string& s, int i) {
+        int n = s.size();
+        if (n == 0)
+            return 0;
+        if (s[0] == '0')
+            return 0;
+        if (i == n)
+            return 1;
+
+        int sum = 0;
+        // single char
+        if (s[i] != '0') {
+            sum += recursive(s, i + 1);
+        }
+
+        if (i < n - 1) {
+            // double chars
+            if (s[i] == '1' || (s[i] == '2' && s[i + 1] <= '6')) {
+                sum += recursive(s, i + 2);
+            }
+        }
+
+        return sum;
     }
 };
