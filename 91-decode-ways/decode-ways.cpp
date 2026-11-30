@@ -5,7 +5,39 @@ public:
         int n = s.size();
         // vector<int> dp(n+1, -1);
         // return memoized(s, 0, dp);
-        return tabulate(s);
+        // return tabulate(s);
+        return spaceOptimized(s);
+    }
+
+    int spaceOptimized(string s) {
+        int n = s.size();
+        if (n == 0)
+            return 0;
+        if (s[0] == '0')
+            return 0;
+
+        int next = 1, nextNext = 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+            int curr = 0;
+
+            // single digit
+            if (s[i] != '0') {
+                curr += next;
+            }
+
+            if (i < n - 1) {
+                // double digits
+                if (s[i] == '1' || (s[i] == '2' && s[i+1] <= '6')) {
+                    curr += nextNext;
+                }
+            }
+            
+            nextNext = next;
+            next = curr;
+        }
+
+        return next;
     }
 
     int tabulate(string s) {
