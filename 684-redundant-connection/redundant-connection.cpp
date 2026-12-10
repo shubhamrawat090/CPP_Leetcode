@@ -20,6 +20,8 @@ class Solution {
 
         void unionByRank(int u, int v) {
             int pu = find(u), pv = find(v);
+            if(pu == pv) return; // already connected
+            
             if (rank[pu] == rank[pv]) {
                 // v goes to u
                 parent[pv] = pu;
