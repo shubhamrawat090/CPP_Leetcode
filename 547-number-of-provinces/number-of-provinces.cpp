@@ -57,10 +57,6 @@ public:
             uniqueParents.insert(parent);
         }
 
-        // // Debug
-        // for(int v: dsu.parent) {
-        //     cout<<v<<" ";
-        // }
         return uniqueParents.size();
     }
 };
