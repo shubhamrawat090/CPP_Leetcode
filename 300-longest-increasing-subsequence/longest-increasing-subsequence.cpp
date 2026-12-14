@@ -1,98 +1,49 @@
 class Solution {
+    int LIMIT_MIN = -10000;
+    int LIMIT_MAX = 10000;
 public:
     int lengthOfLIS(vector<int>& nums) {
-        // return recursive(nums, 0, -1);
-        // int n = nums.size();
-        // vector<vector<int>> dp(n, vector<int>(n + 1, -1));
-        // return memoized(nums, 0, -1, dp);
-        // return tabulate(nums);
-        return spaceOptimized(nums);
+        int n = nums.size();
+        vector<vector<int>> dp(n+1, vector<int>((2 * (LIMIT_MAX + 1)) + 1, -1));
+        return memoized(nums, 0, LIMIT_MIN - 1, dp);
+        // return recursive(nums, 0, LIMIT_MIN);
     }
 
-    int spaceOptimized(vector<int>& nums) {
+    int memoized(vector<int>& nums, int i, int lastElem, vector<vector<int>>& dp) {
         int n = nums.size();
-        // i -> 0 --> n-1
-        // prevIdx -> -1 -> n-1
-        vector<int> currRow(n + 1, 0);
-        vector<int> nextRow(n + 1, 0);
+        if(i == n) return 0;
 
-        for (int i = n - 1; i >= 0; i--) {
-            for (int prevIdx = n - 2; prevIdx >= -1; prevIdx--) {
-                // not take
-                int len = 0 + nextRow[prevIdx + 1];
-                // take - ONLY WHEN prevVal < currVal
-                if (prevIdx == -1 || nums[prevIdx] < nums[i]) {
-                    // YEH ELEM LIYA HAI ==> prevIdx = i
-                    len = max(len, 1 + nextRow[i + 1]);
-                }
-
-                currRow[prevIdx + 1] = len;
-            }
-            nextRow = currRow;
+        // + LIMIT_MAX + 1 is to max range from -inf -> inf ===> 0 -> 2*inf
+        // for positive indices
+        if(dp[i][lastElem + LIMIT_MAX + 1] != -1) {
+            return dp[i][lastElem + LIMIT_MAX + 1];
         }
 
-        return currRow[0];
-    }
-
-    int tabulate(vector<int>& nums) {
-        int n = nums.size();
-        // i -> 0 --> n-1
-        // prevIdx -> -1 -> n-1
-        vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));
-
-        for (int i = n - 1; i >= 0; i--) {
-            for (int prevIdx = n - 2; prevIdx >= -1; prevIdx--) {
-                // not take
-                int len = 0 + dp[i + 1][prevIdx + 1];
-                // take - ONLY WHEN prevVal < currVal
-                if (prevIdx == -1 || nums[prevIdx] < nums[i]) {
-                    // YEH ELEM LIYA HAI ==> prevIdx = i
-                    len = max(len, 1 + dp[i + 1][i + 1]);
-                }
-
-                dp[i][prevIdx + 1] = len;
-            }
-        }
-
-        return dp[0][0];
-    }
-
-    int memoized(vector<int>& nums, int i, int prevIdx,
-                 vector<vector<int>>& dp) {
-        int n = nums.size();
-        if (i == n) {
-            return 0;
-        }
-
-        if (dp[i][prevIdx + 1] != -1) {
-            return dp[i][prevIdx + 1];
+        // take
+        int take = 0;
+        if(nums[i] > lastElem) {
+            take = 1 + memoized(nums, i+1, nums[i], dp);
         }
 
         // not take
-        int len = 0 + memoized(nums, i + 1, prevIdx, dp);
-        // take - ONLY WHEN prevVal < currVal
-        if (prevIdx == -1 || nums[prevIdx] < nums[i]) {
-            // YEH ELEM LIYA HAI ==> prevIdx = i
-            len = max(len, 1 + memoized(nums, i + 1, i, dp));
-        }
+        int notTake = memoized(nums, i+1, lastElem, dp);
 
-        return dp[i][prevIdx + 1] = len;
+        return dp[i][lastElem + LIMIT_MAX + 1] = max(take, notTake);
     }
 
-    int recursive(vector<int>& nums, int i, int prevIdx) {
+    int recursive(vector<int>& nums, int i, int lastElem) {
         int n = nums.size();
-        if (i == n) {
-            return 0;
+        if(i == n) return 0;
+
+        // take
+        int take = 0;
+        if(nums[i] > lastElem) {
+            take = 1 + recursive(nums, i+1, nums[i]);
         }
 
         // not take
-        int len = 0 + recursive(nums, i + 1, prevIdx);
-        // take - ONLY WHEN prevVal < currVal
-        if (prevIdx == -1 || nums[prevIdx] < nums[i]) {
-            // YEH ELEM LIYA HAI ==> prevIdx = i
-            len = max(len, 1 + recursive(nums, i + 1, i));
-        }
+        int notTake = recursive(nums, i+1, lastElem);
 
-        return len;
+        return max(take, notTake);
     }
 };
